@@ -67,3 +67,55 @@ exports.login = async (req, res) => {
     return res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
   }
 };
+
+exports.refresh = async (req, res) => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(400).json({ message: 'Refresh token wajib diisi.' });
+    }
+
+    let decoded;
+    try {
+      decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+    } catch (err) {
+      return res.status(401).json({ message: 'Refresh token tidak valid atau kedaluwarsa.' });
+    }
+
+    const [rows] = await pool.query(
+      'SELECT id, role, refresh_token FROM users WHERE id = ?',
+      [decoded.id]
+    );
+    if (rows.length === 0 || rows[0].refresh_token !== refreshToken) {
+      return res.status(401).json({ message: 'Refresh token tidak dikenali.' });
+    }
+
+    const user = rows[0];
+    const accessToken = jwt.sign(
+      { id: user.id, role: user.role },
+      process.env.JWT_ACCESS_SECRET,
+      { expiresIn: '15m' }
+    );
+
+    return res.status(200).json({ accessToken });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
+  }
+};
+
+exports.logout = async (req, res) => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(400).json({ message: 'Refresh token wajib diisi.' });
+    }
+
+    await pool.query('UPDATE users SET refresh_token = NULL WHERE refresh_token = ?', [refreshToken]);
+
+    return res.status(200).json({ message: 'Logout berhasil.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
+  }
+};
