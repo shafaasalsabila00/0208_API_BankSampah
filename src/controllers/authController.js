@@ -1,5 +1,6 @@
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
+const jwt = require('jsonwebtoken');
 
 exports.register = async (req, res) => {
   try {
@@ -25,6 +26,43 @@ exports.register = async (req, res) => {
     );
 
     return res.status(201).json({ message: 'Registrasi berhasil. Silakan login.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
+  }
+};
+
+exports.login = async (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || !password) {
+      return res.status(400).json({ message: 'Email dan password wajib diisi.' });
+    }
+
+    const [rows] = await pool.query('SELECT * FROM users WHERE email = ?', [email]);
+    if (rows.length === 0) {
+      return res.status(401).json({ message: 'Email atau password salah.' });
+    }
+
+    const user = rows[0];
+    const cocok = await bcrypt.compare(password, user.password_hash);
+    if (!cocok) {
+      return res.status(401).json({ message: 'Email atau password salah.' });
+    }
+
+    const payload = { id: user.id, role: user.role };
+
+    const accessToken = jwt.sign(payload, process.env.JWT_ACCESS_SECRET, { expiresIn: '15m' });
+    const refreshToken = jwt.sign(payload, process.env.JWT_REFRESH_SECRET, { expiresIn: '7d' });
+
+    await pool.query('UPDATE users SET refresh_token = ? WHERE id = ?', [refreshToken, user.id]);
+
+    return res.status(200).json({
+      message: 'Login berhasil.',
+      accessToken,
+      refreshToken,
+      user: { id: user.id, nama: user.nama, email: user.email, role: user.role },
+    });
   } catch (err) {
     return res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
   }
