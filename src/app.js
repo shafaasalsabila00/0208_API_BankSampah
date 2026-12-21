@@ -6,6 +6,7 @@ const authRoutes = require('./routes/authRoutes');
 const { verifyToken, onlyPetugas } = require('./middleware/auth');
 const jenisSampahRoutes = require('./routes/jenisSampahRoutes');
 const hadiahRoutes = require('./routes/hadiahRoutes');
+const wargaRoutes = require('./routes/wargaRoutes');
 
 const app = express();
 
@@ -26,6 +27,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api/jenis-sampah', jenisSampahRoutes);
 
 app.use('/api/hadiah', hadiahRoutes);
+
+app.use('/api/warga', wargaRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
