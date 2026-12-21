@@ -3,6 +3,7 @@ const express = require('express');
 const cors = require('cors');
 const pool = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+const { verifyToken, onlyPetugas } = require('./middleware/auth');
 
 const app = express();
 
@@ -23,4 +24,12 @@ app.use('/api/auth', authRoutes);
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
+});
+
+app.get('/api/tes-warga', verifyToken, (req, res) => {
+  res.json({ message: 'Token valid.', user: req.user });
+});
+
+app.get('/api/tes-petugas', verifyToken, onlyPetugas, (req, res) => {
+  res.json({ message: 'Halo petugas.', user: req.user });
 });
