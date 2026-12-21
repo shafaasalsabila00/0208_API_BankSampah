@@ -8,6 +8,7 @@ const jenisSampahRoutes = require('./routes/jenisSampahRoutes');
 const hadiahRoutes = require('./routes/hadiahRoutes');
 const wargaRoutes = require('./routes/wargaRoutes');
 const setoranRoutes = require('./routes/setoranRoutes');
+const penukaranRoutes = require('./routes/penukaranRoutes');
 
 const app = express();
 
@@ -32,6 +33,8 @@ app.use('/api/hadiah', hadiahRoutes);
 app.use('/api/warga', wargaRoutes);
 
 app.use('/api/setoran', setoranRoutes);
+
+app.use('/api/penukaran', penukaranRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
