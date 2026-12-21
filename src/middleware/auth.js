@@ -24,3 +24,10 @@ exports.onlyPetugas = (req, res, next) => {
   }
   next();
 };
+
+exports.onlyWarga = (req, res, next) => {
+  if (req.user.role !== 'warga') {
+    return res.status(403).json({ message: 'Akses ditolak. Khusus warga.' });
+  }
+  next();
+};
