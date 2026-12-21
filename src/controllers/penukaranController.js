@@ -95,3 +95,74 @@ exports.create = async (req, res) => {
     conn.release();
   }
 };
+
+exports.updateStatus = async (req, res) => {
+  const conn = await pool.getConnection();
+  try {
+    const { id } = req.params;
+    const { status } = req.body;
+
+    if (status !== 'selesai' && status !== 'dibatalkan') {
+      return res.status(400).json({ message: "Status harus 'selesai' atau 'dibatalkan'." });
+    }
+
+    await conn.beginTransaction();
+
+    const [rows] = await conn.query(
+      'SELECT user_id, hadiah_id, poin_dipakai, status FROM penukaran WHERE id = ? FOR UPDATE',
+      [id]
+    );
+    if (rows.length === 0) {
+      await conn.rollback();
+      return res.status(404).json({ message: 'Data penukaran tidak ditemukan.' });
+    }
+
+    const tukar = rows[0];
+    if (tukar.status !== 'pending') {
+      await conn.rollback();
+      return res.status(400).json({
+        message: 'Penukaran yang sudah selesai atau dibatalkan tidak dapat diproses ulang.',
+      });
+    }
+
+    if (status === 'dibatalkan') {
+      await conn.query('UPDATE users SET saldo_poin = saldo_poin + ? WHERE id = ?', [
+        tukar.poin_dipakai,
+        tukar.user_id,
+      ]);
+      await conn.query('UPDATE hadiah SET stok = stok + 1 WHERE id = ?', [tukar.hadiah_id]);
+    }
+
+    await conn.query('UPDATE penukaran SET status = ? WHERE id = ?', [status, id]);
+
+    await conn.commit();
+
+    return res.status(200).json({ message: `Status penukaran diubah menjadi ${status}.` });
+  } catch (err) {
+    await conn.rollback();
+    return res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
+  } finally {
+    conn.release();
+  }
+};
+
+exports.remove = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const [rows] = await pool.query('SELECT status FROM penukaran WHERE id = ?', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ message: 'Data penukaran tidak ditemukan.' });
+    }
+    if (rows[0].status === 'pending') {
+      return res.status(400).json({
+        message: 'Penukaran berstatus pending tidak dapat dihapus. Batalkan terlebih dahulu.',
+      });
+    }
+
+    await pool.query('DELETE FROM penukaran WHERE id = ?', [id]);
+    return res.status(200).json({ message: 'Catatan penukaran berhasil dihapus.' });
+  } catch (err) {
+    return res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
+  }
+};
