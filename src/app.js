@@ -5,6 +5,7 @@ const pool = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const { verifyToken, onlyPetugas } = require('./middleware/auth');
 const jenisSampahRoutes = require('./routes/jenisSampahRoutes');
+const hadiahRoutes = require('./routes/hadiahRoutes');
 
 const app = express();
 
@@ -23,6 +24,8 @@ app.get('/api/health', async (req, res) => {
 app.use('/api/auth', authRoutes);
 
 app.use('/api/jenis-sampah', jenisSampahRoutes);
+
+app.use('/api/hadiah', hadiahRoutes);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
