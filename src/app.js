@@ -3,12 +3,12 @@ const express = require('express');
 const cors = require('cors');
 const pool = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
-const { verifyToken, onlyPetugas } = require('./middleware/auth');
 const jenisSampahRoutes = require('./routes/jenisSampahRoutes');
 const hadiahRoutes = require('./routes/hadiahRoutes');
 const wargaRoutes = require('./routes/wargaRoutes');
 const setoranRoutes = require('./routes/setoranRoutes');
 const penukaranRoutes = require('./routes/penukaranRoutes');
+const profilRoutes = require('./routes/profilRoutes');
 
 const app = express();
 
@@ -36,15 +36,10 @@ app.use('/api/setoran', setoranRoutes);
 
 app.use('/api/penukaran', penukaranRoutes);
 
+app.use('/api/profil', profilRoutes);
+
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server berjalan di http://localhost:${PORT}`);
 });
 
-app.get('/api/tes-warga', verifyToken, (req, res) => {
-  res.json({ message: 'Token valid.', user: req.user });
-});
-
-app.get('/api/tes-petugas', verifyToken, onlyPetugas, (req, res) => {
-  res.json({ message: 'Halo petugas.', user: req.user });
-});
