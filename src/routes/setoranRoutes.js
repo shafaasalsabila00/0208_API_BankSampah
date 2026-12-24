@@ -1,6 +1,6 @@
 const { getAll, create, update, remove } = require('../controllers/setoranController');
 const { verifyToken, onlyPetugas } = require('../middleware/auth');
-const { getAll, create } = require('../controllers/setoranController');
+const express = require('express');
 
 const router = express.Router();
 
