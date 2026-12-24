@@ -1,6 +1,6 @@
 const { getAll, create, update, remove } = require('../controllers/jenisSampahController');
 const { verifyToken, onlyPetugas } = require('../middleware/auth');
-const { getAll } = require('../controllers/jenisSampahController');
+const express = require('express');
 
 const router = express.Router();
 
